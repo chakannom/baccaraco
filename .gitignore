@@ -1,0 +1,45 @@
+# Local environment and credentials
+.env
+.env.*
+!.env.example
+
+# Node and frontend output
+node_modules/
+dist/
+out-tsc/
+.angular/
+.vitest-attachments/
+__screenshots__/
+coverage/
+
+# Gradle and Java output
+.gradle/
+build/
+*.class
+*.jar
+!backend/gradle/wrapper/gradle-wrapper.jar
+
+# Generated Git hook launchers
+.husky/_/
+
+# IDE and editor state
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.history/
+*.swp
+*.tmp
+*~
+
+# Logs and OS files
+*.log
+npm-debug.log.*
+yarn-error.log
+.DS_Store
+Thumbs.db

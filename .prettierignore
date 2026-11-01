@@ -1,0 +1,13 @@
+node_modules
+package-lock.json
+.git
+build
+gradle
+.gradle
+dist
+coverage
+out-tsc
+.angular
+.husky/_
+.vitest-attachments
+__screenshots__

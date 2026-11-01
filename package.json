@@ -1,0 +1,24 @@
+{
+  "name": "baccaraco-tooling",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "hooks:install": "husky",
+    "lint:staged": "lint-staged --config .lintstagedrc.cjs",
+    "prepare": "npm run hooks:install"
+  },
+  "devDependencies": {
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.0",
+    "prettier": "3.10.2",
+    "prettier-plugin-java": "2.12.0",
+    "prettier-plugin-packagejson": "^3.1.0"
+  },
+  "engines": {
+    "node": "^24.15.0",
+    "npm": ">=10 <12"
+  }
+}
