@@ -1,0 +1,70 @@
+spring:
+  application:
+    name: baccaraco
+  # Spring Boot selects the driver and Hibernate dialect from the JDBC URL.
+  datasource:
+    url: jdbc:h2:mem:baccaraco;DB_CLOSE_DELAY=-1;LOCK_TIMEOUT=10000
+    username: sa
+    password: ''
+  jpa:
+    hibernate:
+      # Create missing tables without dropping persisted data on shutdown.
+      ddl-auto: update
+    open-in-view: false
+  h2:
+    console:
+      enabled: false
+  jackson:
+    deserialization:
+      accept-float-as-int: false
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  endpoint:
+    health:
+      show-details: never
+      probes:
+        enabled: true
+
+server:
+  servlet:
+    session:
+      timeout: '${SESSION_LIFETIME:PT1H}'
+      cookie:
+        http-only: true
+  error:
+    include-stacktrace: never
+    include-message: never
+  forward-headers-strategy: none
+  max-http-request-header-size: 16KB
+  tomcat:
+    max-http-form-post-size: 16KB
+  shutdown: graceful
+
+# Project-specific properties bound by config.ApplicationProperties.
+application:
+  cors:
+    allowed-origins: '${CORS_ORIGIN:http://127.0.0.1:4200,http://localhost:4200}'
+    allowed-origin-patterns: []
+    allowed-methods:
+      - GET
+      - POST
+      - PATCH
+      - OPTIONS
+    allowed-headers:
+      - X-XSRF-TOKEN
+      - Content-Type
+    allow-credentials: true
+    max-age: 600
+  security:
+    rate-limiting:
+      authentication-requests-per-minute: 30
+      requests-per-minute: 240
+    bootstrap-admin:
+      username: '${BOOTSTRAP_ADMIN_USERNAME:}'
+      password: '${BOOTSTRAP_ADMIN_PASSWORD:}'

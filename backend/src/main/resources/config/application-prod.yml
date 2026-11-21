@@ -1,0 +1,10 @@
+# No cross-origin access by default in production.
+application:
+  cors:
+    allowed-origins: '${CORS_ORIGIN:}'
+
+server:
+  servlet:
+    session:
+      cookie:
+        secure: true
