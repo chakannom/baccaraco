@@ -1,0 +1,144 @@
+@if (account.user(); as user) {
+  <header class="masthead">
+    <a class="wordmark" routerLink="/table"
+      ><span class="brand-mark" aria-hidden="true">♠</span
+      ><span
+        >BACCARACO<small>{{ t('THE BACCARAT TABLE') }}</small></span
+      ></a
+    >
+    <div class="account-tools">
+      <app-language-selector class="header-language" />
+      <button class="quiet" (click)="logout()" [disabled]="busy()">{{ t('로그아웃 ↗') }}</button>
+    </div>
+  </header>
+}
+<main [class.auth-page]="!account.user()" [attr.aria-busy]="busy()">
+  @if (message() || account.recoveryCode()) {
+    <div class="notices">
+      @if (message()) {
+        <div class="message" [class.failure]="failed()" [attr.role]="failed() ? 'alert' : 'status'">
+          {{ t(message()) }}
+
+        </div>
+      }
+      @if (account.recoveryCode()) {
+        <section class="recovery-note" [attr.aria-label]="t('복구 코드')">
+          <h2>{{ t('복구 코드를 보관해주세요') }}</h2>
+          <p>
+            {{ t('암호를 잊었을 때 필요한 일회용 코드입니다. 새 코드를 받으면 이전 코드는 더 이상 사용할 수 없습니다.') }}
+          </p>
+          <code>{{ account.recoveryCode() }}</code><button (click)="account.recoveryCode.set('')">
+            {{ t('안전하게 보관했어요') }}
+          </button>
+        </section>
+      }
+    </div>
+  }
+  @if (!account.user()) {
+    <div class="welcome-layout">
+      <section class="welcome-story">
+        <a class="wordmark" routerLink="/login"
+          ><span class="brand-mark" aria-hidden="true">♠</span
+          ><span
+            >BACCARACO<small>{{ t('THE BACCARAT TABLE') }}</small></span
+          ></a
+        >
+        <div class="story-body">
+          <p class="eyebrow">{{ t('A MOMENT AT THE TABLE') }}</p>
+          <h1>
+            {{ t('A seat.') }}<br />{{ t('A shuffle.') }}<br /><em>{{ t('A little possibility.') }}</em>
+          </h1>
+          <p>{{ t('카드를 기다리는 짧은 순간,') }}<br />{{ t('한 판의 흐름을 가상의 칩으로 즐겨보세요.') }}</p>
+          <div class="welcome-cards" aria-hidden="true">
+            <app-playing-card [card]="{ rank: 9, suit: 'spades' }" /><app-playing-card [card]="{ rank: 1, suit: 'diamonds' }" />
+          </div>
+        </div>
+        <p class="story-footnote">{{ t('PUNTO BANCO · PRACTICE CHIPS ONLY') }}</p>
+      </section>
+      <section class="welcome-form">
+        <app-language-selector class="auth-language" />
+        <div class="access-panel">
+          <p class="eyebrow">{{ t('YOUR PLACE AT THE TABLE') }}</p>
+          <h2>
+            {{ screen === 'register' ? t('새로운 시작.') : screen === 'recover' ? t('다시 연결하기.') : t('돌아오셨군요.') }}
+          </h2>
+          <p class="access-intro">
+            {{
+              screen === 'register'
+                ? t('계정을 만들고 첫 1,000칩을 받아보세요.')
+                : screen === 'recover'
+                  ? t('보관한 복구 코드로 새 암호를 설정하세요.')
+                  : t('로그인하고 다음 한 판을 시작하세요.')
+            }}
+          </p>
+          <form (ngSubmit)="authenticate()" #accessForm="ngForm">
+            <label
+              >{{ t('계정 이름')
+              }}<input
+                name="name"
+                [(ngModel)]="name"
+                required
+                minlength="3"
+                maxlength="32"
+                autocomplete="username"
+                pattern="[A-Za-z0-9][A-Za-z0-9._-]{2,31}"
+                [placeholder]="t('계정 이름')"
+            /></label>
+            @if (screen === 'recover') {
+              <label
+                >{{ t('복구 코드') }}<input name="recovery" [(ngModel)]="recovery" required autocomplete="off" spellcheck="false" /></label
+              ><label
+                >{{ t('새 암호')
+                }}<input
+                  name="replacement"
+                  [(ngModel)]="replacement"
+                  type="password"
+                  required
+                  minlength="8"
+                  maxlength="72"
+                  autocomplete="new-password"
+              /></label>
+            } @else {
+              <label
+                >{{ t('암호')
+                }}<input
+                  name="password"
+                  [(ngModel)]="password"
+                  type="password"
+                  required
+                  minlength="8"
+                  maxlength="72"
+                  [attr.autocomplete]="screen === 'register' ? 'new-password' : 'current-password'"
+                  [placeholder]="t('8자 이상의 암호')"
+              /></label>
+            }
+            <button type="submit" class="primary access-submit" [disabled]="busy() || accessForm.invalid">
+              {{
+                busy()
+                  ? t('잠시만 기다려주세요…')
+                  : screen === 'register'
+                    ? t('계정 만들기')
+                    : screen === 'recover'
+                      ? t('암호 재설정')
+                      : t('테이블 입장')
+              }}<span aria-hidden="true">↗</span>
+            </button>
+          </form>
+          <div class="access-links">
+            <a routerLink="/login">{{ t('로그인') }}</a><a routerLink="/register">{{ t('계정 만들기') }}</a
+            ><a routerLink="/recover">{{ t('암호를 잊으셨나요?') }}</a>
+          </div>
+          <p class="access-note">{{ t('가상 칩 전용 · 실제 금전 거래 없음') }}</p>
+          <a class="license-link" href="assets/legal/LICENSE.txt" target="_blank" rel="noopener">{{ t('MIT License') }}</a>
+        </div>
+      </section>
+    </div>
+
+  }
+</main>
+@if (account.user()) {
+  <footer>
+    <span>♠ BACCARACO</span><span>{{ t('가상 칩으로 즐기는 바카라 · 실제 금전 거래 없음') }}</span
+    ><a href="assets/legal/LICENSE.txt" target="_blank" rel="noopener">{{ t('라이선스') }}</a>
+  </footer>
+}

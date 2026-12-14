@@ -1,0 +1,25 @@
+# Third-party notices
+
+The MIT license at the repository root covers project-authored application code
+in this revision. It does not replace the licenses of dependencies, tooling,
+container images, or earlier revisions.
+
+## Files included in this repository
+
+| Directory | Component | License / notices |
+| --- | --- | --- |
+| `backend/gradle/wrapper`, `backend/gradlew`, `backend/gradlew.bat` | Gradle Wrapper | Apache-2.0; see the wrapper directory's LICENSE and NOTICE and script headers |
+
+## Installed and bundled dependencies
+
+Spring Boot, Spring Security, Hibernate, H2, MySQL Connector/J, Angular, RxJS,
+esbuild, Vite, the formatters
+and other installed dependencies are third-party software. Consult the license
+files in their packages/artifacts for their complete terms and authorship.
+The Angular production build extracts bundled notices into `3rdpartylicenses.txt`;
+distribute that file with the compiled frontend. A copy of this notice and the
+application license is also served under `assets/legal/`.
+
+JHipster's layering and naming conventions informed the organization of the new
+code. No JHipster generator templates or runtime library were copied into the
+application. This project is not an official JHipster distribution.
