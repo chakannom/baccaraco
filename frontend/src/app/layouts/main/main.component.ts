@@ -211,6 +211,7 @@ export class MainComponent implements OnInit {
   readonly failed = signal(false);
   readonly table = signal<TableState | null>(null);
   readonly history = signal<Page<GameRound>>(emptyPage());
+  readonly transactions = signal<Page<ChipTransaction>>(emptyPage());
   readonly choices: { value: BetType; label: string; profit: string }[] = [
     { value: 'PLAYER', label: '플레이어', profit: '1 : 1' },
     { value: 'BANKER', label: '뱅커', profit: '0.95 : 1' },
@@ -224,6 +225,7 @@ export class MainComponent implements OnInit {
   password = '';
   recovery = '';
   replacement = '';
+  current = '';
   bet: BetType = 'PLAYER';
   stake = 0;
   async ngOnInit(): Promise<void> {
@@ -261,6 +263,7 @@ export class MainComponent implements OnInit {
     if (this.presentation() && state.previous?.id !== this.presentation()!.round.id) this.cancelPresentation();
     this.table.set(state);
     this.history.set(history);
+    if (this.screen === 'account') this.transactions.set(await this.games.ledger(this.transactions().page));
   }
   async authenticate(): Promise<void> {
     await this.perform(async () => {
@@ -455,6 +458,22 @@ export class MainComponent implements OnInit {
   }
   async historyPage(direction: number): Promise<void> {
     await this.perform(async () => this.history.set(await this.games.rounds(this.history().page + direction)));
+  }
+  async ledgerPage(direction: number): Promise<void> {
+    await this.perform(async () => this.transactions.set(await this.games.ledger(this.transactions().page + direction)));
+  }
+  async changePassword(): Promise<void> {
+    await this.perform(async () => {
+      await this.account.changePassword(this.current, this.replacement);
+      this.current = '';
+      this.replacement = '';
+    }, '암호가 변경되었고 다른 세션은 종료되었습니다.');
+  }
+  async rotateRecovery(): Promise<void> {
+    await this.perform(async () => {
+      await this.account.rotateRecovery(this.current);
+      this.current = '';
+    });
   }
   refillAvailableAt(): Date | null {
     const timestamp = Date.parse(this.table()?.refillAt ?? '');

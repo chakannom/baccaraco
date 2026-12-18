@@ -872,6 +872,47 @@ h2 {
   text-align: center;
   font-size: 8px;
 }
+.two-columns {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 24px;
+  align-items: start;
+}
+.two-columns h2 {
+  margin-bottom: 22px;
+}
+.two-columns label {
+  display: block;
+  color: var(--soft);
+  font-size: 12px;
+  margin-bottom: 18px;
+}
+.two-columns input {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+}
+.scroll {
+  overflow-x: auto;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 11px;
+  white-space: nowrap;
+}
+th,
+td {
+  padding: 13px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+th {
+  font-weight: 500;
+  font-size: 9px;
+  color: var(--soft);
+}
 footer {
   display: flex;
   align-items: center;

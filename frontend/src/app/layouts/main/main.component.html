@@ -36,7 +36,7 @@
         >
       </div>
       <nav [attr.aria-label]="t('주 메뉴')">
-        <a routerLink="/table">{{ t('테이블') }}</a>
+        <a routerLink="/table">{{ t('테이블') }}</a><a routerLink="/account">{{ t('내 계정') }}</a>
       </nav>
       <button
         class="refill-button"
@@ -168,6 +168,75 @@
           </div>
           <p class="access-note">{{ t('가상 칩 전용 · 실제 금전 거래 없음') }}</p>
           <a class="license-link" href="assets/legal/LICENSE.txt" target="_blank" rel="noopener">{{ t('MIT License') }}</a>
+        </div>
+      </section>
+    </div>
+  } @else if (screen === 'account') {
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">{{ t('ACCOUNT') }}</p>
+        <h1>{{ account.user()?.name }}</h1>
+      </div>
+      <button type="button" (click)="perform(reload.bind(this))" [disabled]="busy()">{{ t('새로고침') }}</button>
+    </div>
+    <div class="two-columns">
+      <section class="panel">
+        <h2>{{ t('보안 설정') }}</h2>
+        <form (ngSubmit)="changePassword()" #passwordForm="ngForm">
+          <label
+            >{{ t('현재 암호')
+            }}<input name="current" [(ngModel)]="current" type="password" required autocomplete="current-password" /></label
+          ><label
+            >{{ t('새 암호')
+            }}<input
+              name="replacement"
+              [(ngModel)]="replacement"
+              type="password"
+              required
+              minlength="8"
+              maxlength="72"
+              autocomplete="new-password" /></label
+          ><button type="submit" [disabled]="busy() || passwordForm.invalid">{{ t('암호 변경') }}</button>
+        </form>
+        <p class="muted">{{ t('복구 코드를 교체하려면 현재 암호를 입력하세요.') }}</p>
+        <button type="button" (click)="rotateRecovery()" [disabled]="busy() || !current">
+          {{ t('복구 코드 교체') }}
+        </button>
+      </section>
+      <section class="panel">
+        <h2>{{ t('칩 원장') }}</h2>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>{{ t('시각') }}</th>
+                <th>{{ t('구분') }}</th>
+                <th>{{ t('변동') }}</th>
+                <th>{{ t('잔액') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (entry of transactions().items; track entry.id) {
+                <tr>
+                  <td>{{ entry.at | date: 'MM/dd HH:mm' : undefined : i18n.locale() }}</td>
+                  <td>{{ t(entry.type) }}</td>
+                  <td>{{ entry.change > 0 ? '+' : '' }}{{ entry.change | number: '1.0-2' : i18n.locale() }}</td>
+                  <td>{{ entry.balance | number: '1.0-2' : i18n.locale() }}</td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="4">{{ t('기록이 없습니다.') }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <div class="pagination">
+          <button (click)="ledgerPage(-1)" [disabled]="busy() || transactions().page === 0">
+            {{ t('이전') }}</button><span>{{ transactions().page + 1 }}</span
+          ><button (click)="ledgerPage(1)" [disabled]="busy() || (transactions().page + 1) * 20 >= transactions().total">
+            {{ t('다음') }}
+          </button>
         </div>
       </section>
     </div>
