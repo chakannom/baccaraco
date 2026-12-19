@@ -38,6 +38,7 @@ const emptyPage = <T>(): Page<T> => ({ items: [], total: 0, page: 0, size: 20 })
 export class MainComponent implements OnInit {
   readonly account = inject(AccountService);
   readonly i18n = inject(LanguageService);
+  readonly ledgerCheck = signal<{ name: string; balance: number; ledgerBalance: number; consistent: boolean } | null>(null);
   t(key: string, params?: Record<string, string | number>): string {
     return this.i18n.text(key, params);
   }
@@ -212,6 +213,9 @@ export class MainComponent implements OnInit {
   readonly table = signal<TableState | null>(null);
   readonly history = signal<Page<GameRound>>(emptyPage());
   readonly transactions = signal<Page<ChipTransaction>>(emptyPage());
+  readonly users = signal<Page<AdminUser>>(emptyPage());
+  readonly audits = signal<AdminAudit[]>([]);
+  readonly summary = signal<AdminSummary | null>(null);
   readonly choices: { value: BetType; label: string; profit: string }[] = [
     { value: 'PLAYER', label: '플레이어', profit: '1 : 1' },
     { value: 'BANKER', label: '뱅커', profit: '0.95 : 1' },
@@ -242,6 +246,7 @@ export class MainComponent implements OnInit {
     if (this.busy()) return;
     this.busy.set(true);
     this.message.set('');
+    this.ledgerCheck.set(null);
     this.failed.set(false);
     try {
       await work();
@@ -264,6 +269,7 @@ export class MainComponent implements OnInit {
     this.table.set(state);
     this.history.set(history);
     if (this.screen === 'account') this.transactions.set(await this.games.ledger(this.transactions().page));
+    if (this.screen === 'admin' && this.account.user()?.administrator) await this.loadAdmin();
   }
   async authenticate(): Promise<void> {
     await this.perform(async () => {
@@ -473,6 +479,41 @@ export class MainComponent implements OnInit {
     await this.perform(async () => {
       await this.account.rotateRecovery(this.current);
       this.current = '';
+    });
+  }
+  async loadAdmin(): Promise<void> {
+    const [summary, users, audit] = await Promise.all([
+      this.account.request<AdminSummary>('GET', '/api/admin/summary'),
+      this.account.request<Page<AdminUser>>('GET', `/api/admin/accounts?page=${this.users().page}&size=20`),
+      this.account.request<Page<AdminAudit>>('GET', '/api/admin/audit?size=20'),
+    ]);
+    this.summary.set(summary);
+    this.users.set(users);
+    this.audits.set(audit.items);
+  }
+  async userPage(direction: number): Promise<void> {
+    await this.perform(async () => {
+      this.users.update(value => ({ ...value, page: value.page + direction }));
+      await this.loadAdmin();
+    });
+  }
+  async toggle(user: AdminUser): Promise<void> {
+    await this.perform(async () => {
+      await this.account.request('PATCH', `/api/admin/accounts/${encodeURIComponent(user.name)}`, {
+        active: !user.active,
+      });
+      await this.loadAdmin();
+    });
+  }
+  async reconcile(user: AdminUser): Promise<void> {
+    await this.perform(async () => {
+      const check = await this.account.request<{ balance: number; ledgerBalance: number; consistent: boolean }>(
+        'GET',
+        `/api/admin/accounts/${encodeURIComponent(user.name)}/check`,
+      );
+      this.failed.set(!check.consistent);
+      this.ledgerCheck.set({ name: user.name, ...check });
+      this.message.set('원장 대조 결과');
     });
   }
   refillAvailableAt(): Date | null {

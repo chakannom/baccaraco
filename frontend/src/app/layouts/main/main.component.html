@@ -37,6 +37,9 @@
       </div>
       <nav [attr.aria-label]="t('주 메뉴')">
         <a routerLink="/table">{{ t('테이블') }}</a><a routerLink="/account">{{ t('내 계정') }}</a>
+        @if (user.administrator) {
+          <a routerLink="/admin">{{ t('운영') }}</a>
+        }
       </nav>
       <button
         class="refill-button"
@@ -56,7 +59,12 @@
       @if (message()) {
         <div class="message" [class.failure]="failed()" [attr.role]="failed() ? 'alert' : 'status'">
           {{ t(message()) }}
-
+          @if (ledgerCheck(); as check) {
+            <span
+              >{{ check.name }}: {{ t('잔액') }} {{ check.balance | number: '1.0-2' : i18n.locale() }} · {{ t('원장 합계') }}
+              {{ check.ledgerBalance | number: '1.0-2' : i18n.locale() }} — {{ t(check.consistent ? '일치' : '불일치') }}</span
+            >
+          }
         </div>
       }
       @if (account.recoveryCode()) {
@@ -240,6 +248,81 @@
         </div>
       </section>
     </div>
+  } @else if (screen === 'admin') {
+    @if (account.user()?.administrator) {
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">{{ t('OPERATIONS') }}</p>
+          <h1>{{ t('운영 현황') }}</h1>
+        </div>
+        <button (click)="perform(loadAdmin.bind(this))" [disabled]="busy()">{{ t('새로고침') }}</button>
+      </div>
+      <div class="metrics">
+        <div>
+          <small>{{ t('계정') }}</small><strong>{{ summary()?.accounts ?? 0 }}</strong>
+        </div>
+        <div>
+          <small>{{ t('전체 라운드') }}</small><strong>{{ summary()?.rounds ?? 0 }}</strong>
+        </div>
+        <div>
+          <small>{{ t('예약 중') }}</small><strong>{{ summary()?.reserved ?? 0 }}</strong>
+        </div>
+      </div>
+      <section class="panel">
+        <h2>{{ t('계정 관리') }}</h2>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>{{ t('계정') }}</th>
+                <th>{{ t('잔액') }}</th>
+                <th>{{ t('상태') }}</th>
+                <th>{{ t('작업') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (user of users().items; track user.name) {
+                <tr>
+                  <td>{{ user.name }} {{ user.administrator ? t('· 관리자') : '' }}</td>
+                  <td>{{ user.balance | number: '1.0-2' : i18n.locale() }}</td>
+                  <td>{{ user.active ? t('활성') : t('정지') }}</td>
+                  <td>
+                    <button (click)="reconcile(user)" [disabled]="busy()">{{ t('원장 대조') }}</button>
+                    <button (click)="toggle(user)" [disabled]="busy() || user.administrator">
+                      {{ user.active ? t('정지') : t('활성화') }}
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <div class="pagination">
+          <button (click)="userPage(-1)" [disabled]="busy() || users().page === 0">{{ t('이전') }}</button><span>{{
+            users().page + 1
+          }}</span
+          ><button (click)="userPage(1)" [disabled]="busy() || (users().page + 1) * 20 >= users().total">
+            {{ t('다음') }}
+          </button>
+        </div>
+      </section>
+      <section class="panel">
+        <h2>{{ t('최근 관리자 작업') }}</h2>
+        @for (audit of audits(); track audit.id) {
+          <p class="audit">
+            {{ audit.at | date: 'MM/dd HH:mm' : undefined : i18n.locale() }} · {{ audit.actor }} → {{ audit.subject }} ·
+            {{ t(audit.action) }}
+          </p>
+        } @empty {
+          <p class="muted">{{ t('아직 기록이 없습니다.') }}</p>
+        }
+      </section>
+    } @else {
+      <section class="panel">
+        <h1>{{ t('관리자 권한이 필요합니다.') }}</h1>
+        <a routerLink="/table">{{ t('테이블로 돌아가기') }}</a>
+      </section>
+    }
   } @else {
     <div class="section-heading table-heading">
       <div>
