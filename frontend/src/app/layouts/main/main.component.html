@@ -7,7 +7,7 @@
   >
     <span class="toast-symbol" aria-hidden="true">{{ round.winner === 'TIE' ? '=' : round.winner === 'PLAYER' ? '♠' : '♣' }}</span>
     <div role="status" aria-live="polite" aria-atomic="true">
-      <strong>{{ t('내 베팅') }}: {{ t(round.result ?? '') }}</strong>
+      <strong>{{ t('내 베팅') }}: {{ roundResultTitle(round) }}</strong>
       <span
         >{{ t('손익') }} {{ round.returned > round.stake ? '+' : '' }}{{ round.returned - round.stake | number: '1.0-2' : i18n.locale() }}
         {{ chipUnit(round.returned - round.stake) }}</span
@@ -372,7 +372,7 @@
               <strong>{{ t('카드를 배부하고 있습니다…') }}</strong>
             } @else if (table()?.previous; as round) {
               <strong
-                >{{ t('내 베팅') }}: {{ t(round.result ?? '') }} · {{ t('손익') }} {{ round.returned > round.stake ? '+' : ''
+                >{{ t('내 베팅') }}: {{ roundResultTitle(round) }} · {{ t('손익') }} {{ round.returned > round.stake ? '+' : ''
                 }}{{ round.returned - round.stake | number: '1.0-2' : i18n.locale() }} {{ chipUnit(round.returned - round.stake) }}</strong
               ><span>{{ t('테이블 결과') }}: {{ winnerTitle(round.winner) }}</span
               ><span
@@ -454,7 +454,7 @@
                   [class]="'chip chip-tone-' + index"
                   [class.selected]="selectedChip() === value"
                   [attr.aria-pressed]="selectedChip() === value"
-                  [attr.aria-label]="t('칩 {value} 선택', { value: value })"
+                  [attr.aria-label]="t(value === 1 ? '1 칩 선택' : '칩 {value} 선택', { value: value })"
                   (click)="selectChip(value)"
                   [disabled]="busy() || !!table()?.pending"
                 >
@@ -540,7 +540,7 @@
                   </div>
                 }
                 <strong [class.positive]="round.result === 'WIN'" [class.negative]="round.result === 'LOSE'"
-                  >{{ t(round.status === 'RESERVED' ? 'PENDING' : (round.result ?? 'CANCELLED')) }}
+                  >{{ roundResultTitle(round) }}
                   @if (round.status === 'SETTLED') {
                     <small
                       >{{ round.returned - round.stake > 0 ? '+' : ''

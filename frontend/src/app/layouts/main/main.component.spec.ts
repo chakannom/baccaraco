@@ -106,6 +106,86 @@ describe('MainComponent chip wagering UX', () => {
     fixture.destroy();
     TestBed.inject(LanguageService).setLanguage('ko');
   });
+  it('uses singular English for the one-chip button and retains plural and Korean labels', () => {
+    TestBed.inject(LanguageService).setLanguage('en');
+    fixture.detectChanges();
+    const host: HTMLElement = fixture.nativeElement;
+    expect(host.querySelector('[aria-label="Select 1 chip"]')).not.toBeNull();
+    expect(host.querySelector('[aria-label="Select 1 chips"]')).toBeNull();
+    expect(host.querySelector('[aria-label="Select 5 chips"]')).not.toBeNull();
+    TestBed.inject(LanguageService).setLanguage('ko');
+    fixture.detectChanges();
+    expect(host.querySelector('[aria-label="1 칩 선택"]')).not.toBeNull();
+    expect(host.querySelector('[aria-label="5 칩 선택"]')).not.toBeNull();
+  });
+  it('shows break even for a mixed multi-wager result in the toast, table and history', () => {
+    const round: GameRound = {
+      ...settled,
+      bet: 'MULTIPLE',
+      stake: 2,
+      returned: 2,
+      result: 'PUSH',
+      balance: 1000,
+      wagers: [
+        { bet: 'PLAYER', stake: 1, returned: 2, result: 'WIN' },
+        { bet: 'EITHER_PAIR', stake: 1, returned: 0, result: 'LOSE' },
+      ],
+    };
+    component.table.set({ ...initial, previous: round });
+    component.resultToast.set(round);
+    component.history.set({ items: [round], total: 1, page: 0, size: 20 });
+    fixture.detectChanges();
+    const host: HTMLElement = fixture.nativeElement;
+    for (const selector of ['.result-toast strong', '.round-result strong', '.history-panel li > strong']) {
+      expect(host.querySelector(selector)?.textContent).toContain('손익 없음');
+      expect(host.querySelector(selector)?.textContent).not.toContain('원금 반환');
+    }
+    expect(host.querySelector('.wager-breakdown')?.textContent).toContain('승리');
+    expect(host.querySelector('.wager-breakdown')?.textContent).toContain('패배');
+    TestBed.inject(LanguageService).setLanguage('en');
+    fixture.detectChanges();
+    for (const selector of ['.result-toast strong', '.round-result strong', '.history-panel li > strong']) {
+      expect(host.querySelector(selector)?.textContent).toContain('Break even');
+    }
+    expect(round.result).toBe('PUSH');
+    expect(round.returned).toBe(2);
+  });
+  it('keeps push wording for a single wager and individual multi-wager refunds', () => {
+    const round: GameRound = {
+      ...settled,
+      winner: 'TIE',
+      result: 'PUSH',
+      returned: 25,
+      balance: 1000,
+      wagers: [{ bet: 'PLAYER', stake: 25, returned: 25, result: 'PUSH' }],
+    };
+    component.table.set({ ...initial, previous: round });
+    component.history.set({
+      items: [
+        round,
+        {
+          ...round,
+          id: 'multi',
+          bet: 'MULTIPLE',
+          wagers: [
+            { bet: 'PLAYER', stake: 1, returned: 1, result: 'PUSH' },
+            { bet: 'BANKER', stake: 1, returned: 1, result: 'PUSH' },
+          ],
+          stake: 2,
+          returned: 2,
+        },
+      ],
+      total: 2,
+      page: 0,
+      size: 20,
+    });
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.round-result strong').textContent).toContain('원금 반환');
+    expect(fixture.nativeElement.querySelector('.wager-breakdown').textContent).toContain('원금 반환');
+    TestBed.inject(LanguageService).setLanguage('en');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.round-result strong').textContent).toContain('Push');
+  });
   it('switches the table immediately without changing a wager or calling the API', () => {
     component.stake = 25;
     component.table.set({ ...initial, previous: settled });

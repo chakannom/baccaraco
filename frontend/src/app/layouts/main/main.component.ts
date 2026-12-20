@@ -202,6 +202,12 @@ export class MainComponent implements OnInit {
   chipUnit(amount: number): string {
     return this.i18n.language() === 'en' ? (Math.abs(amount) === 1 ? 'chip' : 'chips') : '칩';
   }
+  roundResultTitle(round: GameRound): string {
+    if (round.status === 'SETTLED' && round.bet === 'MULTIPLE' && round.returned === round.stake) {
+      return this.t('손익 없음');
+    }
+    return this.t(round.status === 'RESERVED' ? 'PENDING' : (round.result ?? 'CANCELLED'));
+  }
 
   readonly chipValues = [1, 5, 25, 100, 500, 2500];
   readonly selectedChip = signal(1);

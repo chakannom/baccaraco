@@ -22,6 +22,8 @@ export const ENGLISH: Record<string, string> = {
   '페어 베팅은 테이블 승패와 별개입니다. 선택한 패가 이겨도 페어가 아니면 페어 베팅은 패배합니다. 배당 표시는 원금을 제외한 수익 비율입니다.':
     'Pair wagers are separate from the table winner. A winning hand without a pair still loses a pair wager. Displayed odds show profit excluding the original stake.',
   '내 베팅': 'My wager',
+  '손익 없음': 'Break even',
+  '1 칩 선택': 'Select 1 chip',
   '테이블 결과': 'Table result',
   손익: 'Net result',
   '담기 전 금액': 'Unassigned amount',
