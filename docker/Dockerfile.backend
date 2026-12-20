@@ -1,0 +1,23 @@
+# Temurin 21.0.13.1 includes the November 2026 security update.
+FROM eclipse-temurin:21.0.13.1_2-jdk-noble@sha256:a14f6874e06bff96fbb3eba067a30fdb3581cf6ec59e1666b0e32b8635242138 AS compiler
+WORKDIR /workspace/backend
+RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/*
+COPY LICENSE THIRD_PARTY_NOTICES.md /workspace/
+COPY backend/gradlew backend/build.gradle backend/settings.gradle ./
+COPY backend/gradle/ ./gradle/
+COPY backend/src/ ./src/
+RUN chmod +x gradlew && ./gradlew --no-daemon --console=plain bootJar
+
+FROM eclipse-temurin:21.0.13.1_2-jre-noble@sha256:db4cf61361c5cea7f09b6bbfecfc909f5be488e00f8fb03a17c4426df1e05a25
+WORKDIR /opt/baccaraco
+RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/* \
+    && groupadd --gid 10001 tableapp \
+    && useradd --uid 10001 --gid 10001 --no-log-init --no-create-home --shell /usr/sbin/nologin tableapp
+COPY --from=compiler --chmod=0444 /workspace/backend/build/libs/baccaraco-1.0.0.jar baccaraco.jar
+USER 10001:10001
+EXPOSE 8080
+ENTRYPOINT ["java", "-jar", "baccaraco.jar"]

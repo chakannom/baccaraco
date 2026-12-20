@@ -1,0 +1,25 @@
+services:
+  backend:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.backend
+    expose: ['8080']
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_DATASOURCE_URL: '${SPRING_DATASOURCE_URL:-jdbc:h2:mem:baccaraco;DB_CLOSE_DELAY=-1;LOCK_TIMEOUT=10000}'
+      SPRING_DATASOURCE_USERNAME: '${SPRING_DATASOURCE_USERNAME:-sa}'
+      SPRING_DATASOURCE_PASSWORD: '${SPRING_DATASOURCE_PASSWORD:-}'
+      SPRING_JPA_HIBERNATE_DDL_AUTO: '${SPRING_JPA_HIBERNATE_DDL_AUTO:-update}'
+      SESSION_LIFETIME: ${SESSION_LIFETIME:-PT1H}
+      CORS_ORIGIN: ${CORS_ORIGIN:-}
+      BOOTSTRAP_ADMIN_USERNAME: ${BOOTSTRAP_ADMIN_USERNAME:-}
+      BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:-}
+    restart: unless-stopped
+    stop_grace_period: 35s
+  frontend:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.frontend
+    ports: ['127.0.0.1:4200:8080']
+    depends_on: [backend]
+    restart: unless-stopped
