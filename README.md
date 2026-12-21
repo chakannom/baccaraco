@@ -6,8 +6,14 @@ A web application for practicing baccarat with virtual chips. Create an account,
 place wagers, deal cards, review results, and inspect the chip ledger.
 There are no deposits, withdrawals, payments, or real-money balances.
 
-[Features](#features) · [Getting started](#getting-started) · [Project structure](#project-structure) ·
+[Screenshots](#screenshots) · [Features](#features) · [Getting started](#getting-started) · [Project structure](#project-structure) ·
 [Checks and formatting](#checks-and-formatting) · [Deployment](#deployment) · [License and attribution](#license-and-attribution)
+
+## Screenshots
+
+| Sign in                                                          | Game table                                                                      |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| ![Baccaraco sign-in screen in English](docs/images/login-en.png) | ![Baccaraco game table in English after a round](docs/images/game-table-en.png) |
 
 ## Features
 
