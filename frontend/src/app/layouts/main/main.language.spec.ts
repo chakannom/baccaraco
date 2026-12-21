@@ -9,7 +9,11 @@ import { AccountService } from '../../core/auth/account.service';
 import { LanguageService } from '../../core/i18n/language.service';
 import { User } from '../../core/model/api.model';
 import { GameRoundService } from '../../entities/game-round/service/game-round.service';
-import { MainComponent } from './main.component';
+import { AuthPageComponent } from '../../pages/auth/auth-page.component';
+import { TablePageComponent } from '../../pages/table/table-page.component';
+import { AccountPageComponent } from '../../pages/account/account-page.component';
+import { AdminPageComponent } from '../../pages/admin/admin-page.component';
+import { By } from '@angular/platform-browser';
 
 describe('Language across application screens', () => {
   afterEach(() => TestBed.inject(LanguageService).setLanguage('ko'));
@@ -37,9 +41,10 @@ describe('Language across application screens', () => {
       ],
     });
     const harness = await RouterTestingHarness.create();
-    const table = await harness.navigateByUrl('/table', MainComponent);
+    const table = await harness.navigateByUrl('/table', TablePageComponent);
     await harness.fixture.whenStable();
-    await table.authenticate();
+    await harness.fixture.debugElement.query(By.directive(AuthPageComponent)).componentInstance.authenticate();
+    await harness.fixture.whenStable();
     harness.detectChanges();
     expect(games.state).toHaveBeenCalledOnce();
     expect(games.rounds).toHaveBeenCalledOnce();
@@ -53,13 +58,21 @@ describe('Language across application screens', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter(routes),
-        { provide: AccountService, useValue: { user, recoveryCode: signal(''), restore: async () => false } },
-        { provide: GameRoundService, useValue: {} },
+        {
+          provide: AccountService,
+          useValue: {
+            user,
+            recoveryCode: signal(''),
+            request: async (_method: string, path: string) => (path.includes('summary') ? {} : { items: [], total: 0, page: 0, size: 20 }),
+            restore: async () => !!user(),
+          },
+        },
+        { provide: GameRoundService, useValue: { ledger: async () => ({ items: [], total: 0, page: 0, size: 20 }) } },
       ],
     });
     TestBed.inject(LanguageService).setLanguage('ko');
     const harness = await RouterTestingHarness.create();
-    const registration = await harness.navigateByUrl('/register', MainComponent);
+    const registration = await harness.navigateByUrl('/register', AuthPageComponent);
     await harness.fixture.whenStable();
     const nameInput = harness.routeNativeElement!.querySelector<HTMLInputElement>('input[name="name"]')!;
     const passwordInput = harness.routeNativeElement!.querySelector<HTMLInputElement>('input[name="password"]')!;
@@ -76,18 +89,18 @@ describe('Language across application screens', () => {
     expect(harness.routeNativeElement!.textContent).toContain('Create account');
     expect(harness.routeNativeElement!.querySelector<HTMLInputElement>('input[name="name"]')!.value).toBe('alice');
     expect(registration.password).toBe('a-passphrase');
-    await harness.navigateByUrl('/recover', MainComponent);
+    await harness.navigateByUrl('/recover', AuthPageComponent);
     await harness.fixture.whenStable();
     harness.detectChanges();
     expect(harness.routeNativeElement!.textContent).toContain('Reset password');
     expect(harness.routeNativeElement!.querySelector('select')!.value).toBe('en');
     user.set({ name: 'alice', administrator: true, balance: 1000, joined: '' });
-    await harness.navigateByUrl('/account', MainComponent);
+    await harness.navigateByUrl('/account', AccountPageComponent);
     await harness.fixture.whenStable();
     harness.detectChanges();
     expect(harness.routeNativeElement!.textContent).toContain('Security settings');
     expect(harness.routeNativeElement!.textContent).toContain('No records yet.');
-    await harness.navigateByUrl('/admin', MainComponent);
+    await harness.navigateByUrl('/admin', AdminPageComponent);
     await harness.fixture.whenStable();
     harness.detectChanges();
     expect(harness.routeNativeElement!.textContent).toContain('Operations overview');

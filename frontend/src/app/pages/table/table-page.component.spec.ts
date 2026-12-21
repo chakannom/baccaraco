@@ -8,7 +8,7 @@ import { AccountService } from '../../core/auth/account.service';
 import { GameRoundService } from '../../entities/game-round/service/game-round.service';
 import { GameRound, TableState } from '../../core/model/api.model';
 import { LanguageService } from '../../core/i18n/language.service';
-import { MainComponent } from './main.component';
+import { TablePageComponent } from './table-page.component';
 
 const initial: TableState = { balance: 1000, pending: null, previous: null, refillAt: '1970-01-01T00:00:00Z' };
 const reserved: GameRound = {
@@ -43,9 +43,9 @@ const settled: GameRound = {
   completedAt: '2026-12-14T00:00:01Z',
 };
 
-describe('MainComponent chip wagering UX', () => {
-  let fixture: ComponentFixture<MainComponent>;
-  let component: MainComponent;
+describe('TablePageComponent chip wagering UX', () => {
+  let fixture: ComponentFixture<TablePageComponent>;
+  let component: TablePageComponent;
   let games: {
     [K in 'state' | 'rounds' | 'ledger' | 'reserve' | 'reserveMany' | 'deal' | 'cancel' | 'refill']: Mock<GameRoundService[K]>;
   };
@@ -79,7 +79,7 @@ describe('MainComponent chip wagering UX', () => {
     games.deal.mockResolvedValue(settled);
     games.cancel.mockResolvedValue({ ...reserved, status: 'CANCELLED', returned: 25, balance: 1000 });
     await TestBed.configureTestingModule({
-      imports: [MainComponent],
+      imports: [TablePageComponent],
       providers: [
         provideRouter([]),
         {
@@ -94,7 +94,7 @@ describe('MainComponent chip wagering UX', () => {
       ],
     }).compileComponents();
     TestBed.inject(LanguageService).setLanguage('ko');
-    fixture = TestBed.createComponent(MainComponent);
+    fixture = TestBed.createComponent(TablePageComponent);
     component = fixture.componentInstance;
     component.table.set(initial);
     fixture.detectChanges();
