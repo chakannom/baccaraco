@@ -1,0 +1,58 @@
+<section class="panel history-panel">
+  <div class="sidebar-title">
+    <div>
+      <p class="eyebrow">{{ t('YOUR RECENT PLAY') }}</p>
+      <h2>{{ t('라운드 기록') }}</h2>
+    </div>
+    <span>{{ wagering.history().total }}</span>
+  </div>
+  <ol class="round-log">
+    @for (round of wagering.history().items; track round.id) {
+      <li>
+        <div>
+          {{ label(round.bet)
+          }}<small
+            >{{ round.createdAt | date: 'HH:mm' : undefined : i18n.locale() }} · {{ round.stake | number: '1.0-2' : i18n.locale() }}
+            {{ chipUnit(round.stake) }}</small
+          >
+        </div>
+        @if ((round.wagers?.length ?? 0) > 1) {
+          <div class="wager-breakdown">
+            @for (line of round.wagers; track line.bet) {
+              <small
+                >{{ label(line.bet) }} {{ line.stake | number: '1.0-2' : i18n.locale() }} →
+                {{ line.returned | number: '1.0-2' : i18n.locale() }} ({{ t(line.result ?? 'PENDING') }})</small
+              >
+            }
+          </div>
+        }
+        <strong [class.positive]="round.result === 'WIN'" [class.negative]="round.result === 'LOSE'"
+          >{{ roundResultTitle(round) }}
+          @if (round.status === 'SETTLED') {
+            <small
+              >{{ round.returned - round.stake > 0 ? '+' : '' }}{{ round.returned - round.stake | number: '1.0-2' : i18n.locale() }}</small
+            >
+          }
+        </strong>
+      </li>
+    } @empty {
+      <li class="history-empty">{{ t('아직 라운드가 없습니다.') }}<br />{{ t('첫 번째 베팅을 선택해보세요.') }}</li>
+    }
+  </ol>
+  <div class="pagination">
+    <button
+      (click)="wagering.historyPage(-1)"
+      [disabled]="busy() || wagering.history().page === 0"
+      [attr.aria-label]="t('이전 라운드 기록')"
+    >
+      ←</button
+    ><span>{{ wagering.history().page + 1 }}</span
+    ><button
+      (click)="wagering.historyPage(1)"
+      [disabled]="busy() || (wagering.history().page + 1) * 20 >= wagering.history().total"
+      [attr.aria-label]="t('다음 라운드 기록')"
+    >
+      →
+    </button>
+  </div>
+</section>

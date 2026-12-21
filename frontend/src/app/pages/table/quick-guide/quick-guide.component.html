@@ -1,0 +1,19 @@
+<section class="panel quick-guide">
+  <p class="eyebrow">{{ t('AT A GLANCE') }}</p>
+  <h2>{{ t('한 번의 선택,') }}<br />{{ t('아홉의 가능성.') }}</h2>
+  <ol>
+    <li>
+      <b>01</b><span>{{ t('원하는 칩을 고르고 금액에 추가하세요.') }}</span>
+    </li>
+    <li>
+      <b>02</b><span>{{ t('플레이어·뱅커·타이 또는 페어를 선택하세요.') }}</span>
+    </li>
+    <li>
+      <b>03</b><span>{{ t('9에 더 가까운 패가 승리합니다.') }}</span>
+    </li>
+  </ol>
+  <app-game-rules />
+  @if (wagering.refillAvailableAt(); as at) {
+    <small class="refill-note">{{ t('다음 무료 충전:') }} {{ at | date: 'MM/dd HH:mm' : undefined : i18n.locale() }}</small>
+  }
+</section>

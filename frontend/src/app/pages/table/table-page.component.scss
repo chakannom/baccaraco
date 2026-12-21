@@ -1,0 +1,106 @@
+// SPDX-License-Identifier: MIT
+:host {
+  display: block;
+  min-width: 0;
+}
+.table-heading {
+  margin-bottom: 32px;
+}
+.practice-badge {
+  text-align: right;
+  color: #b1bdac;
+  font-size: 9px;
+  letter-spacing: 0.15em;
+}
+.practice-badge > span {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #98b994;
+  margin-right: 8px;
+}
+.practice-badge small {
+  display: block;
+  letter-spacing: 0;
+  color: var(--soft);
+  font-size: 10px;
+  margin-top: 8px;
+}
+.casino-desk {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 282px;
+  gap: 26px;
+  align-items: start;
+}
+.game-column {
+  min-width: 0;
+}
+.table-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--soft);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  padding: 0 6px 17px;
+}
+.table-meta button {
+  font-size: 10px;
+  letter-spacing: 0;
+}
+@media (max-width: 1150px) {
+  .casino-desk {
+    grid-template-columns: minmax(0, 1fr) 250px;
+    gap: 20px;
+  }
+}
+@media (max-width: 950px) {
+  .casino-desk {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .room-sidebar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+}
+@media (max-width: 650px) {
+  .account-tools > .quiet {
+    font-size: 10px;
+  }
+  .table-heading {
+    gap: 12px;
+    align-items: center;
+  }
+  .table-heading h1 {
+    font-size: 32px;
+  }
+  .table-heading .eyebrow {
+    font-size: 7px;
+    letter-spacing: 0.13em;
+  }
+  .practice-badge {
+    font-size: 7px;
+    letter-spacing: 0.05em;
+  }
+  .practice-badge small {
+    font-size: 8px;
+    max-width: 100px;
+  }
+  .table-meta {
+    font-size: 7px;
+    gap: 7px;
+  }
+  .table-meta > span:last-child {
+    display: none;
+  }
+  .table-meta button {
+    margin-left: auto;
+  }
+  .room-sidebar {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+}

@@ -1,0 +1,20 @@
+// SPDX-License-Identifier: MIT
+:host {
+  display: contents;
+}
+.rules-note {
+  font-size: 10px;
+  color: var(--soft);
+  padding-top: 17px;
+  border-top: 1px solid var(--line);
+  margin-top: 20px;
+  line-height: 1.9;
+}
+.rules-note li {
+  display: flex;
+  gap: 12px;
+  font-size: 11px;
+  color: #bdc6b7;
+  line-height: 1.8;
+  margin-bottom: 14px;
+}

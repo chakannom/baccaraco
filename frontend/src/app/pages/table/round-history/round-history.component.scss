@@ -1,0 +1,84 @@
+// SPDX-License-Identifier: MIT
+:host {
+  display: contents;
+}
+.sidebar-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+.sidebar-title > span {
+  font:
+    20px Georgia,
+    serif;
+  color: var(--accent);
+}
+.sidebar-title h2 {
+  font:
+    22px Georgia,
+    'Times New Roman',
+    serif;
+}
+.round-log {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  max-height: 290px;
+  overflow-y: auto;
+  scrollbar-color: #6a7650 transparent;
+  scrollbar-width: thin;
+}
+.round-log li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 11px;
+}
+.round-log small {
+  display: block;
+  font-size: 9px;
+  color: var(--soft);
+  margin-top: 6px;
+}
+.round-log strong {
+  text-align: right;
+  font-size: 9px;
+  font-weight: 600;
+  color: #c8c4a2;
+}
+.round-log strong.positive {
+  color: #9dc9a4;
+}
+.round-log strong.negative {
+  color: #dba393;
+}
+.round-log .history-empty {
+  display: block;
+  text-align: center;
+  color: var(--soft);
+  line-height: 1.9;
+  padding: 20px 0 30px;
+  font-size: 11px;
+}
+.history-panel .pagination {
+  margin-top: 16px;
+  justify-content: center;
+}
+@media (max-width: 650px) {
+  .history-panel .round-log {
+    max-height: 230px;
+  }
+}
+.wager-breakdown {
+  display: grid;
+  gap: 0.25rem;
+}
+
+@media (max-width: 950px) {
+  .history-panel {
+    margin-bottom: 0;
+  }
+}

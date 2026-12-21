@@ -96,7 +96,7 @@ describe('TablePageComponent chip wagering UX', () => {
     TestBed.inject(LanguageService).setLanguage('ko');
     fixture = TestBed.createComponent(TablePageComponent);
     component = fixture.componentInstance;
-    component.table.set(initial);
+    component.wagering.table.set(initial);
     fixture.detectChanges();
     await fixture.whenStable();
     await vi.waitFor(() => expect(component.busy()).toBe(false));
@@ -105,6 +105,39 @@ describe('TablePageComponent chip wagering UX', () => {
   afterEach(() => {
     fixture.destroy();
     TestBed.inject(LanguageService).setLanguage('ko');
+  });
+  it('applies card and betting styles across the child component boundaries', () => {
+    component.cards.resultToast.set(settled);
+    fixture.detectChanges();
+    const host: HTMLElement = fixture.nativeElement;
+    const style = (selector: string) => getComputedStyle(host.querySelector<HTMLElement>(selector)!);
+    expect(style('app-card-table').display).toBe('block');
+    expect(style('app-result-toast .result-toast').position).toBe('fixed');
+    expect(style('app-result-toast .result-toast').backgroundColor).toBe('rgb(22, 60, 42)');
+    expect(style('app-betting-panel').display).toBe('block');
+    expect(style('.oval-table').borderTopWidth).toBe(window.innerWidth <= 650 ? '5px' : '7px');
+    expect(style('.chip-tone-1').getPropertyValue('--chip-color').trim()).toBe('#9c4648');
+    expect(style('.chip-tone-1').width).toBe(window.innerWidth <= 380 ? '34px' : window.innerWidth <= 650 ? '40px' : '45px');
+    expect(style('.outcome-PLAYER').backgroundColor).toBe('rgb(25, 45, 44)');
+    expect(style('app-round-history .pagination').justifyContent).toBe('center');
+    expect(style('app-round-history .round-log').maxHeight).toBe(window.innerWidth <= 650 ? '230px' : '290px');
+    expect(style('.table-heading .eyebrow').fontSize).toBe(window.innerWidth <= 650 ? '7px' : '9px');
+    expect(style('.wager-heading .eyebrow').fontSize).toBe(window.innerWidth <= 650 ? '7px' : '9px');
+  });
+  it('pages round history through the extracted component and disables the final next button', async () => {
+    component.wagering.history.set({ items: [], total: 21, page: 0, size: 20 });
+    fixture.detectChanges();
+    const buttons = () => [...fixture.nativeElement.querySelectorAll('app-round-history .pagination button')] as HTMLButtonElement[];
+    expect(buttons()[0].disabled).toBe(true);
+    expect(buttons()[1].disabled).toBe(false);
+    games.rounds.mockResolvedValue({ items: [settled], total: 21, page: 1, size: 20 });
+    buttons()[1].click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(games.rounds).toHaveBeenCalledWith(1);
+    expect(buttons()[0].disabled).toBe(false);
+    expect(buttons()[1].disabled).toBe(true);
+    expect(fixture.nativeElement.querySelector('app-round-history .round-log').textContent).toContain('플레이어');
   });
   it('uses singular English for the one-chip button and retains plural and Korean labels', () => {
     TestBed.inject(LanguageService).setLanguage('en');
@@ -131,9 +164,9 @@ describe('TablePageComponent chip wagering UX', () => {
         { bet: 'EITHER_PAIR', stake: 1, returned: 0, result: 'LOSE' },
       ],
     };
-    component.table.set({ ...initial, previous: round });
-    component.resultToast.set(round);
-    component.history.set({ items: [round], total: 1, page: 0, size: 20 });
+    component.wagering.table.set({ ...initial, previous: round });
+    component.cards.resultToast.set(round);
+    component.wagering.history.set({ items: [round], total: 1, page: 0, size: 20 });
     fixture.detectChanges();
     const host: HTMLElement = fixture.nativeElement;
     for (const selector of ['.result-toast strong', '.round-result strong', '.history-panel li > strong']) {
@@ -159,8 +192,8 @@ describe('TablePageComponent chip wagering UX', () => {
       balance: 1000,
       wagers: [{ bet: 'PLAYER', stake: 25, returned: 25, result: 'PUSH' }],
     };
-    component.table.set({ ...initial, previous: round });
-    component.history.set({
+    component.wagering.table.set({ ...initial, previous: round });
+    component.wagering.history.set({
       items: [
         round,
         {
@@ -187,8 +220,8 @@ describe('TablePageComponent chip wagering UX', () => {
     expect(fixture.nativeElement.querySelector('.round-result strong').textContent).toContain('Push');
   });
   it('switches the table immediately without changing a wager or calling the API', () => {
-    component.stake = 25;
-    component.table.set({ ...initial, previous: settled });
+    component.wagering.stake = 25;
+    component.wagering.table.set({ ...initial, previous: settled });
     fixture.detectChanges();
     const selector: HTMLSelectElement = fixture.nativeElement.querySelector('app-language-selector select');
     selector.value = 'en';
@@ -199,8 +232,8 @@ describe('TablePageComponent chip wagering UX', () => {
     expect(host.textContent).toContain('Prepare your wager');
     expect(host.querySelector('[aria-label="Select 25 chips"]')).not.toBeNull();
     expect(host.querySelector('.round-result')?.textContent).toContain('My wager: Win');
-    expect(component.stake).toBe(25);
-    expect(component.table()?.previous?.id).toBe(settled.id);
+    expect(component.wagering.stake).toBe(25);
+    expect(component.wagering.table()?.previous?.id).toBe(settled.id);
     expect(games.reserve).not.toHaveBeenCalled();
     selector.value = 'ko';
     selector.dispatchEvent(new Event('change'));
@@ -226,8 +259,8 @@ describe('TablePageComponent chip wagering UX', () => {
     ] as const) {
       TestBed.inject(LanguageService).setLanguage('ko');
       games.deal.mockResolvedValue({ ...settled, id: winner, winner });
-      component.stake = 25;
-      await component.placeWager('PLAYER');
+      component.wagering.stake = 25;
+      await component.wagering.placeWager('PLAYER');
       fixture.detectChanges();
       const toast: HTMLElement = fixture.nativeElement.querySelector('.result-toast');
       expect(toast.textContent).toContain(korean);
@@ -244,32 +277,32 @@ describe('TablePageComponent chip wagering UX', () => {
   it('replaces the previous timer and clears a toast after five seconds', async () => {
     vi.useFakeTimers();
     try {
-      component.stake = 25;
-      await component.placeWager('PLAYER');
+      component.wagering.stake = 25;
+      await component.wagering.placeWager('PLAYER');
       vi.advanceTimersByTime(3000);
-      expect(component.resultToast()?.id).toBe('round-1');
+      expect(component.cards.resultToast()?.id).toBe('round-1');
       games.deal.mockResolvedValue({ ...settled, id: 'round-2', winner: 'BANKER' });
-      component.stake = 25;
-      await component.placeWager('BANKER');
+      component.wagering.stake = 25;
+      await component.wagering.placeWager('BANKER');
       vi.advanceTimersByTime(2000);
-      expect(component.resultToast()?.id).toBe('round-2');
+      expect(component.cards.resultToast()?.id).toBe('round-2');
       vi.advanceTimersByTime(3000);
-      expect(component.resultToast()).toBeNull();
+      expect(component.cards.resultToast()).toBeNull();
     } finally {
       vi.useRealTimers();
     }
   });
   it('does not announce historical rounds or cancellation but announces a recovered settlement', async () => {
     games.state.mockResolvedValue({ ...initial, previous: settled });
-    await component.reload();
-    expect(component.resultToast()).toBeNull();
-    component.table.set({ ...initial, pending: reserved });
-    await component.finish(true);
-    expect(component.resultToast()).toBeNull();
+    await component.wagering.reload();
+    expect(component.cards.resultToast()).toBeNull();
+    component.wagering.table.set({ ...initial, pending: reserved });
+    await component.wagering.finish(true);
+    expect(component.cards.resultToast()).toBeNull();
     games.deal.mockRejectedValue(new HttpErrorResponse({ status: 0 }));
-    component.stake = 25;
-    await component.placeWager('PLAYER');
-    expect(component.resultToast()?.winner).toBe('PLAYER');
+    component.wagering.stake = 25;
+    await component.wagering.placeWager('PLAYER');
+    expect(component.cards.resultToast()?.winner).toBe('PLAYER');
   });
   async function startAnimatedRound(
     round: GameRound = settled,
@@ -278,12 +311,12 @@ describe('TablePageComponent chip wagering UX', () => {
     reduceMotion = false;
     games.deal.mockResolvedValue(round);
     games.state.mockResolvedValue({ ...initial, previous: round, balance: round.balance });
-    component.stake = 25;
-    if (flow === 'resume') component.table.set({ ...initial, pending: reserved, balance: reserved.balance });
+    component.wagering.stake = 25;
+    if (flow === 'resume') component.wagering.table.set({ ...initial, pending: reserved, balance: reserved.balance });
     if (flow === 'recover') games.deal.mockRejectedValue(new HttpErrorResponse({ status: 0 }));
-    const finished = flow === 'resume' ? component.finish(false) : component.placeWager('PLAYER');
-    for (let attempt = 0; attempt < 30 && !component.presentation(); attempt++) await Promise.resolve();
-    expect(component.presentation()).not.toBeNull();
+    const finished = flow === 'resume' ? component.wagering.finish(false) : component.wagering.placeWager('PLAYER');
+    for (let attempt = 0; attempt < 30 && !component.cards.presentation(); attempt++) await Promise.resolve();
+    expect(component.cards.presentation()).not.toBeNull();
     fixture.detectChanges();
     return {
       finished,
@@ -303,13 +336,13 @@ describe('TablePageComponent chip wagering UX', () => {
     const table: HTMLElement = fixture.nativeElement.querySelector('.oval-table');
     vi.spyOn(table, 'getBoundingClientRect').mockReturnValue({ top, bottom } as DOMRect);
     const scroll = vi.spyOn(table, 'scrollIntoView').mockImplementation(() => {});
-    component.stake = 25;
-    await component.placeWager('PLAYER');
+    component.wagering.stake = 25;
+    await component.wagering.placeWager('PLAYER');
     if (shouldScroll) expect(scroll).toHaveBeenCalledExactlyOnceWith({ block: 'start', behavior: 'instant' });
     else expect(scroll).not.toHaveBeenCalled();
   });
   it('uses singular chip units in English round history and keeps Korean amounts unchanged', () => {
-    component.history.set({
+    component.wagering.history.set({
       items: [
         { ...settled, stake: 1 },
         { ...settled, id: 'other', stake: 5 },
@@ -331,26 +364,26 @@ describe('TablePageComponent chip wagering UX', () => {
   it.each(['new', 'resume', 'recover'] as const)('reveals the settled balance only with the completed result (%s)', async flow => {
     games.rounds.mockResolvedValue({ items: [settled], total: 1, page: 0, size: 20 });
     const { finished, player, banker } = await startAnimatedRound(settled, flow);
-    expect(component.table()?.balance).toBe(975);
-    expect(component.table()?.previous).toBeNull();
-    expect(component.history().items).toEqual([]);
+    expect(component.wagering.table()?.balance).toBe(975);
+    expect(component.wagering.table()?.previous).toBeNull();
+    expect(component.wagering.history().items).toEqual([]);
     expect(fixture.nativeElement.querySelector('.header-balance').textContent).toContain('975');
     for (const card of [...player, ...banker].slice(0, -1)) land(card);
-    expect(component.table()?.balance).toBe(975);
-    expect(component.resultToast()).toBeNull();
+    expect(component.wagering.table()?.balance).toBe(975);
+    expect(component.cards.resultToast()).toBeNull();
     land(banker[banker.length - 1]);
     await finished;
     fixture.detectChanges();
-    expect(component.table()?.balance).toBe(1025);
-    expect(component.table()?.pending).toBeNull();
-    expect(component.resultToast()?.id).toBe(settled.id);
-    expect(component.history().items).toEqual([settled]);
+    expect(component.wagering.table()?.balance).toBe(1025);
+    expect(component.wagering.table()?.pending).toBeNull();
+    expect(component.cards.resultToast()?.id).toBe(settled.id);
+    expect(component.wagering.history().items).toEqual([settled]);
     expect(fixture.nativeElement.querySelector('.header-balance').textContent).toContain('1,025');
   });
   it('distinguishes my losing wager from the winning table hand in both languages', async () => {
     games.deal.mockResolvedValue({ ...settled, bet: 'BANKER', result: 'LOSE', returned: 0, balance: 975 });
-    component.stake = 25;
-    await component.placeWager('BANKER');
+    component.wagering.stake = 25;
+    await component.wagering.placeWager('BANKER');
     fixture.detectChanges();
     const toast: HTMLElement = fixture.nativeElement.querySelector('.result-toast');
     expect(toast.querySelector('strong')?.textContent).toBe('내 베팅: 패배');
@@ -376,7 +409,7 @@ describe('TablePageComponent chip wagering UX', () => {
     const bankerScore = () => fixture.nativeElement.querySelector('.banker-hand h2 > span').textContent.trim();
     expect(playerScore()).toBe('–');
     expect(bankerScore()).toBe('–');
-    expect(component.resultToast()).toBeNull();
+    expect(component.cards.resultToast()).toBeNull();
     expect(player[1].style.animationDelay).toBe('900ms');
     expect(banker[1].style.animationDelay).toBe('1350ms');
     land(player[0]);
@@ -389,12 +422,12 @@ describe('TablePageComponent chip wagering UX', () => {
     land(banker[1]);
     expect(bankerScore()).toBe('8');
     expect(component.busy()).toBe(true);
-    expect(component.resultToast()).toBeNull();
+    expect(component.cards.resultToast()).toBeNull();
     land(player[2]);
     expect(playerScore()).toBe('9');
     await finished;
     fixture.detectChanges();
-    expect(component.resultToast()?.winner).toBe('PLAYER');
+    expect(component.cards.resultToast()?.winner).toBe('PLAYER');
     expect(component.busy()).toBe(false);
     expect(fixture.nativeElement.querySelector('.result-toast [role="status"] strong').textContent.trim()).toBe('내 베팅: 승리');
   });
@@ -413,11 +446,11 @@ describe('TablePageComponent chip wagering UX', () => {
     expect(player[1].getAnimations()[0].effect!.getTiming().delay).toBe(900);
     expect(player[2].getAnimations()[0].effect!.getTiming().delay).toBe(1800);
     expect(banker[0].getAnimations()[0].effect!.getTiming().delay).toBe(450);
-    expect(component.resultToast()).toBeNull();
+    expect(component.cards.resultToast()).toBeNull();
     await finished;
-    expect(component.displayedScore('player')).toBe(9);
-    expect(component.displayedScore('banker')).toBe(8);
-    expect(component.resultToast()?.winner).toBe('PLAYER');
+    expect(component.cards.displayedScore('player')).toBe(9);
+    expect(component.cards.displayedScore('banker')).toBe(8);
+    expect(component.cards.resultToast()?.winner).toBe('PLAYER');
   });
   it('deals a Banker third card without waiting for a missing Player third card', async () => {
     const { finished, player, banker } = await startAnimatedRound({
@@ -428,7 +461,7 @@ describe('TablePageComponent chip wagering UX', () => {
     expect(banker.map(card => card.style.animationDelay)).toEqual(['450ms', '1350ms', '1800ms']);
     for (const card of [...player, ...banker]) land(card);
     await finished;
-    expect(component.resultToast()).not.toBeNull();
+    expect(component.cards.resultToast()).not.toBeNull();
   });
   it('alternates all six cards at 450ms intervals', async () => {
     const { finished, player, banker } = await startAnimatedRound({
@@ -440,7 +473,7 @@ describe('TablePageComponent chip wagering UX', () => {
     expect(banker.map(card => card.style.animationDelay)).toEqual(['450ms', '1350ms', '2250ms']);
     for (const card of [...player, ...banker]) land(card);
     await finished;
-    expect(component.resultToast()).not.toBeNull();
+    expect(component.cards.resultToast()).not.toBeNull();
   });
   it('starts the five-second toast timeout after the final landing', async () => {
     const { finished, player, banker } = await startAnimatedRound();
@@ -449,14 +482,14 @@ describe('TablePageComponent chip wagering UX', () => {
       land(player[0]);
       land(player[1]);
       land(banker[0]);
-      expect(component.resultToast()).toBeNull();
+      expect(component.cards.resultToast()).toBeNull();
       land(banker[1]);
       await finished;
-      expect(component.resultToast()).not.toBeNull();
+      expect(component.cards.resultToast()).not.toBeNull();
       vi.advanceTimersByTime(4999);
-      expect(component.resultToast()).not.toBeNull();
+      expect(component.cards.resultToast()).not.toBeNull();
       vi.advanceTimersByTime(1);
-      expect(component.resultToast()).toBeNull();
+      expect(component.cards.resultToast()).toBeNull();
     } finally {
       vi.useRealTimers();
     }
@@ -466,97 +499,97 @@ describe('TablePageComponent chip wagering UX', () => {
     const sequence = player[0].dataset['presentation'];
     player[0].dataset['presentation'] = 'stale';
     land(player[0]);
-    expect(component.displayedScore('player')).toBeNull();
+    expect(component.cards.displayedScore('player')).toBeNull();
     player[0].dataset['presentation'] = sequence;
     player[0].querySelector('span')!.dispatchEvent(new AnimationEvent('animationend', { animationName: 'deal-from-top', bubbles: true }));
-    expect(component.displayedScore('player')).toBeNull();
+    expect(component.cards.displayedScore('player')).toBeNull();
     land(player[0]);
     land(player[0]);
-    expect(component.displayedScore('player')).toBe(9);
+    expect(component.cards.displayedScore('player')).toBe(9);
     land(banker[0]);
     land(banker[1]);
-    expect(component.resultToast()).toBeNull();
+    expect(component.cards.resultToast()).toBeNull();
     land(player[1]);
     await finished;
-    expect(component.resultToast()).not.toBeNull();
+    expect(component.cards.resultToast()).not.toBeNull();
   });
   it('completes immediately if reduced motion is enabled while dealing', async () => {
     const { finished } = await startAnimatedRound();
     reduceMotion = true;
     motionChanged();
     await finished;
-    expect(component.displayedScore('player')).toBe(9);
-    expect(component.displayedScore('banker')).toBe(8);
-    expect(component.resultToast()).not.toBeNull();
+    expect(component.cards.displayedScore('player')).toBe(9);
+    expect(component.cards.displayedScore('banker')).toBe(8);
+    expect(component.cards.resultToast()).not.toBeNull();
   });
   it('releases presentation if the account session disappears', async () => {
     const { finished } = await startAnimatedRound();
     component.account.user.set(null);
     fixture.detectChanges();
     await finished;
-    expect(component.resultToast()).toBeNull();
+    expect(component.cards.resultToast()).toBeNull();
     expect(component.busy()).toBe(false);
   });
   it('cancels pending presentation and suppresses its toast on navigation', async () => {
     const { finished } = await startAnimatedRound();
     fixture.destroy();
     await finished;
-    expect(component.resultToast()).toBeNull();
+    expect(component.cards.resultToast()).toBeNull();
     expect(component.busy()).toBe(false);
   });
   it('adds selected chips and undoes a double as one operation', async () => {
     const host: HTMLElement = fixture.nativeElement;
     (host.querySelector('[aria-label="25 칩 선택"]') as HTMLButtonElement).click();
     await fixture.whenStable();
-    expect(component.selectedChip()).toBe(25);
+    expect(component.wagering.selectedChip()).toBe(25);
     (host.querySelector('.add-chip') as HTMLButtonElement).click();
     await fixture.whenStable();
     (host.querySelector('.add-chip') as HTMLButtonElement).click();
     await fixture.whenStable();
-    expect(component.stake).toBe(50);
+    expect(component.wagering.stake).toBe(50);
     fixture.detectChanges();
     (host.querySelector('[aria-label="베팅 금액 두 배"]') as HTMLButtonElement).click();
-    expect(component.stake).toBe(100);
-    component.undoWager();
-    expect(component.stake).toBe(50);
-    component.undoWager();
-    expect(component.stake).toBe(25);
+    expect(component.wagering.stake).toBe(100);
+    component.wagering.undoWager();
+    expect(component.wagering.stake).toBe(50);
+    component.wagering.undoWager();
+    expect(component.wagering.stake).toBe(25);
   });
   it('does not allow chips or doubles beyond the available balance', () => {
-    component.table.set({ ...initial, balance: 30 });
-    component.selectChip(25);
-    component.addChip();
-    component.doubleWager();
-    expect(component.stake).toBe(25);
-    component.addChip();
-    expect(component.stake).toBe(25);
-    component.undoWager();
-    expect(component.stake).toBe(0);
+    component.wagering.table.set({ ...initial, balance: 30 });
+    component.wagering.selectChip(25);
+    component.wagering.addChip();
+    component.wagering.doubleWager();
+    expect(component.wagering.stake).toBe(25);
+    component.wagering.addChip();
+    expect(component.wagering.stake).toBe(25);
+    component.wagering.undoWager();
+    expect(component.wagering.stake).toBe(0);
   });
   it('reserves and deals with one choice, blocks duplicate clicks and clears the wager', async () => {
-    component.selectChip(25);
-    component.addChip();
+    component.wagering.selectChip(25);
+    component.wagering.addChip();
     games.state.mockResolvedValue({ ...initial, balance: 1025, previous: settled });
-    const first = component.placeWager('PLAYER');
-    await component.placeWager('BANKER');
+    const first = component.wagering.placeWager('PLAYER');
+    await component.wagering.placeWager('BANKER');
     await first;
     fixture.detectChanges();
     expect(games.reserve).toHaveBeenCalledExactlyOnceWith('PLAYER', 25);
     expect(games.deal).toHaveBeenCalledExactlyOnceWith('round-1');
-    expect(component.stake).toBe(0);
-    expect(component.wagerStack()).toEqual([]);
+    expect(component.wagering.stake).toBe(0);
+    expect(component.wagering.wagerStack()).toEqual([]);
     expect(fixture.nativeElement.querySelectorAll('app-playing-card').length).toBe(4);
   });
   it('collects a main and side wager before dealing the same round', async () => {
-    component.setMultiple(true);
-    component.selectChip(5);
-    component.addChip();
-    await component.placeWager('BANKER');
-    component.addChip();
-    await component.placeWager('PLAYER_PAIR');
+    component.wagering.setMultiple(true);
+    component.wagering.selectChip(5);
+    component.wagering.addChip();
+    await component.wagering.placeWager('BANKER');
+    component.wagering.addChip();
+    await component.wagering.placeWager('PLAYER_PAIR');
     expect(games.reserve).not.toHaveBeenCalled();
     expect(games.deal).not.toHaveBeenCalled();
-    expect(component.draftTotal()).toBe(10);
+    expect(component.wagering.draftTotal()).toBe(10);
     const batch: GameRound = {
       ...reserved,
       bet: 'MULTIPLE',
@@ -569,95 +602,95 @@ describe('TablePageComponent chip wagering UX', () => {
     };
     games.reserveMany.mockResolvedValue(batch);
     games.deal.mockResolvedValue({ ...batch, status: 'SETTLED', returned: 9.75, balance: 999.75 });
-    await component.dealDraft();
+    await component.wagering.dealDraft();
     expect(games.reserveMany).toHaveBeenCalledExactlyOnceWith([
       { bet: 'BANKER', stake: 5 },
       { bet: 'PLAYER_PAIR', stake: 5 },
     ]);
     expect(games.deal).toHaveBeenCalledExactlyOnceWith('round-1');
-    expect(component.draftWagers()).toEqual([]);
+    expect(component.wagering.draftWagers()).toEqual([]);
   });
   it('includes collected wagers in the available balance and supports removing them', async () => {
-    component.table.set({ ...initial, balance: 30.95 });
-    component.setMultiple(true);
-    component.selectChip(25);
-    component.addChip();
-    await component.placeWager('BANKER');
-    component.addChip();
-    expect(component.stake).toBe(0);
-    expect(component.draftTotal()).toBe(25);
-    component.setMultiple(false);
-    expect(component.multipleWagers()).toBe(true);
-    component.removeDraft('BANKER');
-    component.addChip();
-    expect(component.stake).toBe(25);
-    component.table.set({ ...initial, balance: 1000.95 });
+    component.wagering.table.set({ ...initial, balance: 30.95 });
+    component.wagering.setMultiple(true);
+    component.wagering.selectChip(25);
+    component.wagering.addChip();
+    await component.wagering.placeWager('BANKER');
+    component.wagering.addChip();
+    expect(component.wagering.stake).toBe(0);
+    expect(component.wagering.draftTotal()).toBe(25);
+    component.wagering.setMultiple(false);
+    expect(component.wagering.multipleWagers()).toBe(true);
+    component.wagering.removeDraft('BANKER');
+    component.wagering.addChip();
+    expect(component.wagering.stake).toBe(25);
+    component.wagering.table.set({ ...initial, balance: 1000.95 });
     fixture.detectChanges();
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('1,000.95');
   });
   it('blocks dealing with unassigned chips and clears only that amount', async () => {
-    component.setMultiple(true);
-    component.addChip();
-    await component.placeWager('PLAYER');
-    component.selectChip(5);
-    component.addChip();
+    component.wagering.setMultiple(true);
+    component.wagering.addChip();
+    await component.wagering.placeWager('PLAYER');
+    component.wagering.selectChip(5);
+    component.wagering.addChip();
     fixture.detectChanges();
-    expect(component.canDealDraft()).toBe(false);
+    expect(component.wagering.canDealDraft()).toBe(false);
     expect(fixture.nativeElement.querySelector('.wager-basket [role="status"]').textContent).toContain('베팅 종류를 선택');
     expect(fixture.nativeElement.querySelector('.wager-basket .primary').disabled).toBe(true);
-    await component.dealDraft();
+    await component.wagering.dealDraft();
     expect(games.reserveMany).not.toHaveBeenCalled();
-    expect(component.stake).toBe(5);
-    component.clearUnassignedWager();
-    expect(component.stake).toBe(0);
-    expect(component.draftWagers()).toEqual([{ bet: 'PLAYER', stake: 1 }]);
-    expect(component.canDealDraft()).toBe(true);
+    expect(component.wagering.stake).toBe(5);
+    component.wagering.clearUnassignedWager();
+    expect(component.wagering.stake).toBe(0);
+    expect(component.wagering.draftWagers()).toEqual([{ bet: 'PLAYER', stake: 1 }]);
+    expect(component.wagering.canDealDraft()).toBe(true);
   });
   it('allows dealing after assigning the remaining chips to a wager type', async () => {
-    component.setMultiple(true);
-    component.addChip();
-    await component.placeWager('PLAYER');
-    component.selectChip(5);
-    component.addChip();
-    expect(component.canDealDraft()).toBe(false);
-    await component.placeWager('BANKER');
-    expect(component.stake).toBe(0);
-    expect(component.draftTotal()).toBe(6);
-    expect(component.canDealDraft()).toBe(true);
+    component.wagering.setMultiple(true);
+    component.wagering.addChip();
+    await component.wagering.placeWager('PLAYER');
+    component.wagering.selectChip(5);
+    component.wagering.addChip();
+    expect(component.wagering.canDealDraft()).toBe(false);
+    await component.wagering.placeWager('BANKER');
+    expect(component.wagering.stake).toBe(0);
+    expect(component.wagering.draftTotal()).toBe(6);
+    expect(component.wagering.canDealDraft()).toBe(true);
   });
   it('restores an uncertain reservation instead of automatically issuing another wager', async () => {
     games.reserve.mockRejectedValue(new HttpErrorResponse({ status: 0 }));
     games.state.mockResolvedValue({ ...initial, balance: 975, pending: reserved });
-    component.selectChip(25);
-    component.addChip();
-    await component.placeWager('PLAYER');
+    component.wagering.selectChip(25);
+    component.wagering.addChip();
+    await component.wagering.placeWager('PLAYER');
     fixture.detectChanges();
     expect(games.deal).not.toHaveBeenCalled();
-    expect(component.table()?.pending?.id).toBe('round-1');
+    expect(component.wagering.table()?.pending?.id).toBe('round-1');
     expect(fixture.nativeElement.querySelector('.pending')).not.toBeNull();
     expect((fixture.nativeElement.querySelector('.add-chip') as HTMLButtonElement).disabled).toBe(true);
   });
   it('retains resume and cancellation controls when dealing fails after reservation', async () => {
     games.deal.mockRejectedValue(new HttpErrorResponse({ status: 503 }));
     games.state.mockResolvedValue({ ...initial, balance: 975, pending: reserved });
-    component.selectChip(25);
-    component.addChip();
-    await component.placeWager('PLAYER');
-    expect(component.table()?.pending?.id).toBe('round-1');
+    component.wagering.selectChip(25);
+    component.wagering.addChip();
+    await component.wagering.placeWager('PLAYER');
+    expect(component.wagering.table()?.pending?.id).toBe('round-1');
     expect(component.busy()).toBe(false);
     games.state.mockResolvedValue(initial);
-    await component.finish(true);
+    await component.wagering.finish(true);
     expect(games.cancel).toHaveBeenCalledExactlyOnceWith('round-1');
-    expect(component.table()?.pending).toBeNull();
-    expect(component.stake).toBe(0);
+    expect(component.wagering.table()?.pending).toBeNull();
+    expect(component.wagering.stake).toBe(0);
   });
   it('can resume a reservation restored after refreshing the browser', async () => {
-    component.table.set({ ...initial, balance: 975, pending: reserved });
+    component.wagering.table.set({ ...initial, balance: 975, pending: reserved });
     games.state.mockResolvedValue({ ...initial, balance: 1025, previous: settled });
-    await component.finish(false);
+    await component.wagering.finish(false);
     expect(games.reserve).not.toHaveBeenCalled();
     expect(games.deal).toHaveBeenCalledExactlyOnceWith('round-1');
-    expect(component.table()?.previous?.status).toBe('SETTLED');
+    expect(component.wagering.table()?.previous?.status).toBe('SETTLED');
   });
   it('does not start dealing after leaving the screen while reservation is in flight', async () => {
     let accept!: (value: GameRound) => void;
@@ -666,9 +699,9 @@ describe('TablePageComponent chip wagering UX', () => {
         accept = resolve;
       }),
     );
-    component.selectChip(25);
-    component.addChip();
-    const pending = component.placeWager('PLAYER');
+    component.wagering.selectChip(25);
+    component.wagering.addChip();
+    const pending = component.wagering.placeWager('PLAYER');
     fixture.destroy();
     accept(reserved);
     await pending;

@@ -1,0 +1,209 @@
+// SPDX-License-Identifier: MIT
+:host {
+  display: block;
+  min-width: 0;
+}
+.oval-table {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 45% 5%, #2c5d3c, #19472f 55%, #123222);
+  border: 7px solid #383529;
+  border-radius: 155px 155px 95px 95px;
+  outline: 1px solid #8c7a4a88;
+  box-shadow:
+    inset 0 0 70px #061c1390,
+    0 16px 40px #0003;
+  padding: 25px 30px 20px;
+  min-height: 360px;
+}
+.oval-table:before {
+  content: '';
+  position: absolute;
+  inset: 11px;
+  border: 1px solid #d3b77e55;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: -1;
+}
+.oval-table:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.035;
+  background: repeating-linear-gradient(45deg, transparent 0 3px, #f3efdc 4px, transparent 5px);
+  pointer-events: none;
+  z-index: -1;
+}
+.table-seal {
+  text-align: center;
+  color: #cfbf84;
+  font-size: 10px;
+  letter-spacing: 12px;
+  margin-left: 12px;
+}
+.table-seal > span {
+  font:
+    29px Georgia,
+    serif;
+  letter-spacing: 0;
+}
+.table-seal > small {
+  display: block;
+  font-size: 7px;
+  letter-spacing: 0.4em;
+  margin: 6px 0 22px;
+}
+.hands {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 32px minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+}
+.hand-area {
+  min-width: 0;
+}
+.hand-area h2 {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 9px;
+  font-size: 11px;
+  letter-spacing: 0.13em;
+  margin-bottom: 16px;
+}
+.hand-area h2 i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #9bbce2;
+}
+.banker-hand h2 i {
+  background: #d2a197;
+}
+.hand-area h2 > span {
+  color: #e4d8ac;
+  background: #0a251b55;
+  border: 1px solid #a9bd9150;
+  padding: 3px 8px;
+  border-radius: 3px;
+  min-width: 29px;
+  text-align: center;
+  letter-spacing: 0;
+  font-size: 13px;
+}
+.cards {
+  display: flex;
+  justify-content: center;
+  align-items: start;
+  gap: 7px;
+  min-height: 108px;
+}
+.cards app-playing-card,
+.card-outline {
+  width: clamp(46px, 5.3vw, 76px);
+  aspect-ratio: 5/7;
+  flex: none;
+  border-radius: 5px;
+}
+.cards app-playing-card {
+  animation: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cards.presenting app-playing-card {
+    animation: deal-from-top 500ms cubic-bezier(0.35, 0, 0.25, 1) both;
+  }
+  @keyframes deal-from-top {
+    from {
+      opacity: 0;
+      transform: translateY(-50px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+.card-outline {
+  display: grid;
+  place-items: center;
+  background: #102b2055;
+  color: #a8b28b55;
+  border: 1px dashed #b5c5a54d;
+  font-size: 26px;
+}
+.versus {
+  color: #beae7b70;
+  font:
+    10px Georgia,
+    serif;
+  text-align: center;
+}
+.round-result {
+  text-align: center;
+  min-height: 58px;
+  padding: 18px 0 0;
+  font-size: 10px;
+  color: #c4c7a5;
+  letter-spacing: 0.07em;
+}
+.round-result strong,
+.round-result span {
+  display: block;
+  font-weight: 400;
+}
+.round-result span {
+  font-size: 9px;
+  letter-spacing: 0;
+  color: #a0b19c;
+  margin-top: 7px;
+}
+@media (max-width: 650px) {
+  .oval-table {
+    border-width: 5px;
+    min-height: 290px;
+    border-radius: 100px 100px 65px 65px;
+    padding: 23px 12px 15px;
+  }
+  .table-seal > small {
+    margin-bottom: 22px;
+  }
+  .hands {
+    grid-template-columns: minmax(0, 1fr) 22px minmax(0, 1fr);
+    gap: 4px;
+  }
+  .hand-area h2 {
+    gap: 5px;
+    font-size: 9px;
+    letter-spacing: 0.07em;
+  }
+  .hand-area h2 > span {
+    font-size: 11px;
+    padding: 2px 6px;
+    min-width: 23px;
+  }
+  .cards {
+    gap: 4px;
+    min-height: 68px;
+  }
+  .cards app-playing-card,
+  .card-outline {
+    width: clamp(34px, 9vw, 48px);
+  }
+  .card-outline {
+    font-size: 18px;
+  }
+  .round-result {
+    font-size: 9px;
+    padding-top: 19px;
+  }
+  .round-result span {
+    font-size: 8px;
+  }
+}
+@media (max-width: 380px) {
+  .cards app-playing-card,
+  .card-outline {
+    width: 32px;
+  }
+}

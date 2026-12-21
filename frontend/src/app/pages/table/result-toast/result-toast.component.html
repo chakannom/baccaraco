@@ -1,0 +1,21 @@
+@if (account.user() && cards.resultToast(); as round) {
+  <aside
+    class="result-toast"
+    [class.banker-toast]="round.winner === 'BANKER'"
+    [class.tie-toast]="round.winner === 'TIE'"
+    [attr.aria-label]="t('라운드 결과')"
+  >
+    <span class="toast-symbol" aria-hidden="true">{{ round.winner === 'TIE' ? '=' : round.winner === 'PLAYER' ? '♠' : '♣' }}</span>
+    <div role="status" aria-live="polite" aria-atomic="true">
+      <strong>{{ t('내 베팅') }}: {{ roundResultTitle(round) }}</strong>
+      <span
+        >{{ t('손익') }} {{ round.returned > round.stake ? '+' : '' }}{{ round.returned - round.stake | number: '1.0-2' : i18n.locale() }}
+        {{ chipUnit(round.returned - round.stake) }}</span
+      >
+      <div>
+        <small>{{ t('테이블 결과') }}: {{ winnerTitle(round.winner) }}</small>
+      </div>
+    </div>
+    <button type="button" class="toast-close" (click)="cards.dismissResultToast()" [attr.aria-label]="t('알림 닫기')">×</button>
+  </aside>
+}

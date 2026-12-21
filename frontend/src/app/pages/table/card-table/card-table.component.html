@@ -1,0 +1,44 @@
+<section #cardTable class="oval-table" [class.dealing]="wagering.dealing()" [attr.aria-label]="t('플레이어와 뱅커 카드')">
+  <div class="table-seal" aria-hidden="true">◇ <span>D</span> ◇<small>BACCARACO</small></div>
+  <div class="hands">
+    @for (side of ['player', 'banker']; track side) {
+      <section class="hand-area" [class.player-hand]="side === 'player'" [class.banker-hand]="side === 'banker'">
+        <h2>
+          <i></i>{{ side === 'player' ? label('PLAYER') : label('BANKER') }}<span>{{ cards.displayedScore(side) ?? '–' }}</span>
+        </h2>
+        <div class="cards" [class.presenting]="!!cards.presentation()">
+          @for (card of cards.cardsFor(side); track cards.cardKey($index)) {
+            <app-playing-card
+              [card]="card"
+              [style.animation-delay.ms]="cards.cardDelay(side, $index)"
+              [attr.data-presentation]="cards.presentation()?.sequence"
+              (animationend)="cards.cardLanded(side, $index, $event)"
+            />
+          } @empty {
+            <div class="card-outline">♠</div>
+            <div class="card-outline">♠</div>
+          }
+        </div>
+      </section>
+      @if (side === 'player') {
+        <span class="versus" aria-hidden="true">VS</span>
+      }
+    }
+  </div>
+  <div class="round-result" aria-live="polite">
+    @if (wagering.dealing()) {
+      <strong>{{ t('카드를 배부하고 있습니다…') }}</strong>
+    } @else if (wagering.table()?.previous; as round) {
+      <strong
+        >{{ t('내 베팅') }}: {{ roundResultTitle(round) }} · {{ t('손익') }} {{ round.returned > round.stake ? '+' : ''
+        }}{{ round.returned - round.stake | number: '1.0-2' : i18n.locale() }} {{ chipUnit(round.returned - round.stake) }}</strong
+      ><span>{{ t('테이블 결과') }}: {{ winnerTitle(round.winner) }}</span
+      ><span
+        >{{ label(round.bet) }} · {{ round.stake | number: '1.0-2' : i18n.locale() }} →
+        {{ round.returned | number: '1.0-2' : i18n.locale() }} {{ chipUnit(round.returned) }}</span
+      >
+    } @else {
+      <strong>{{ t('다음 한 판을 기다립니다.') }}</strong><span>{{ t('두 패 중 9에 더 가까운 쪽이 승리합니다.') }}</span>
+    }
+  </div>
+</section>

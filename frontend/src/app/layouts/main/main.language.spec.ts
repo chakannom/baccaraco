@@ -49,9 +49,9 @@ describe('Language across application screens', () => {
     expect(games.state).toHaveBeenCalledOnce();
     expect(games.rounds).toHaveBeenCalledOnce();
     expect(harness.routeNativeElement!.querySelector<HTMLButtonElement>('.add-chip')!.disabled).toBe(false);
-    table.addChip();
-    expect(table.stake).toBe(1);
-    expect(table.canReserve()).toBe(true);
+    table.wagering.addChip();
+    expect(table.wagering.stake).toBe(1);
+    expect(table.wagering.canReserve()).toBe(true);
   });
   it('keeps the selected language across authentication, account and admin routes', async () => {
     const user = signal<User | null>(null);

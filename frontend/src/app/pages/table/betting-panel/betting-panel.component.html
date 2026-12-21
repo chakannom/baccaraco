@@ -1,0 +1,129 @@
+<section class="wager-workbench" [attr.aria-label]="t('베팅 선택')" [attr.aria-busy]="busy()">
+  <div class="wager-heading">
+    <div>
+      <p class="eyebrow">{{ t('MAKE YOUR CHOICE') }}</p>
+      <h2>{{ t('베팅을 준비하세요') }}</h2>
+    </div>
+    <div class="wager-total">
+      <small>{{ t(wagering.multipleWagers() && !wagering.table()?.pending ? '담기 전 금액' : 'CURRENT WAGER') }}</small><strong
+        >{{ wagering.table()?.pending?.stake ?? wagering.stake | number: '1.0-2' : i18n.locale() }}
+        <span>{{ chipUnit(wagering.table()?.pending?.stake ?? wagering.stake) }}</span></strong
+      >
+    </div>
+  </div>
+  @if (wagering.table()?.pending; as pending) {
+    <div class="pending" role="status">
+      <p>
+        <strong
+          >{{ label(pending.bet) }} · {{ pending.stake | number: '1.0-2' : i18n.locale() }} {{ chipUnit(pending.stake) }} ·
+          {{ t('예약됨') }}</strong
+        ><span>{{ t('이어서 진행하거나 취소하면 예약된 칩을 돌려받습니다.') }}</span>
+      </p>
+      <button class="primary" (click)="wagering.finish(false)" [disabled]="busy()">{{ t('이어서 진행') }}</button><button
+        (click)="wagering.finish(true)"
+        [disabled]="busy()"
+      >
+        {{ t('예약 취소') }}
+      </button>
+    </div>
+  }
+  <label class="multiple-mode">
+    <input
+      type="checkbox"
+      [checked]="wagering.multipleWagers()"
+      (change)="wagering.setMultiple($any($event.target).checked)"
+      [disabled]="busy() || !!wagering.table()?.pending || !!wagering.draftWagers().length"
+    />
+    {{ t('같은 판에 여러 종류 베팅') }}
+  </label>
+  @if (wagering.multipleWagers() && !wagering.table()?.pending) {
+    <div class="wager-basket">
+      <p>{{ t('금액을 추가하고 베팅 종류를 골라 담으세요. 모두 담은 뒤 카드를 배부합니다.') }}</p>
+      @for (line of wagering.draftWagers(); track line.bet) {
+        <div>
+          {{ label(line.bet) }} · {{ line.stake | number: '1.0-2' : i18n.locale() }} {{ chipUnit(line.stake) }}
+          <button
+            (click)="wagering.removeDraft(line.bet)"
+            [disabled]="busy()"
+            [attr.aria-label]="t('{bet} 담은 베팅 삭제', { bet: label(line.bet) })"
+          >
+            {{ t('삭제') }}
+          </button>
+        </div>
+      }
+      <strong
+        >{{ t('확정 총액') }} {{ wagering.draftTotal() | number: '1.0-2' : i18n.locale() }} {{ chipUnit(wagering.draftTotal()) }}</strong
+      >
+      @if (wagering.stake > 0) {
+        <p role="status">{{ t('담기 전 금액의 베팅 종류를 선택하거나 금액을 비운 뒤 배부하세요.') }}</p>
+        <button type="button" (click)="wagering.clearUnassignedWager()" [disabled]="busy()">
+          {{ t('담기 전 금액 비우기') }}
+        </button>
+      }
+      <button class="primary" (click)="wagering.dealDraft()" [disabled]="!wagering.canDealDraft()">{{ t('카드 배부') }}</button>
+    </div>
+  }
+  <div class="chip-toolbar">
+    <div class="wager-chips" role="group" [attr.aria-label]="t('칩 금액 선택')">
+      @for (value of wagering.chipValues; track value; let index = $index) {
+        <button
+          type="button"
+          class="chip"
+          [class]="'chip chip-tone-' + index"
+          [class.selected]="wagering.selectedChip() === value"
+          [attr.aria-pressed]="wagering.selectedChip() === value"
+          [attr.aria-label]="t(value === 1 ? '1 칩 선택' : '칩 {value} 선택', { value: value })"
+          (click)="wagering.selectChip(value)"
+          [disabled]="busy() || !!wagering.table()?.pending"
+        >
+          <span>{{ value === 2500 ? '2.5K' : value }}</span>
+        </button>
+      }
+    </div>
+    <div class="wager-tools">
+      <button
+        (click)="wagering.undoWager()"
+        [disabled]="busy() || !!wagering.table()?.pending || !wagering.wagerStack().length"
+        [attr.aria-label]="t('마지막 칩 되돌리기')"
+      >
+        ↶ <span>{{ t('되돌리기') }}</span></button
+      ><button
+        (click)="wagering.doubleWager()"
+        [disabled]="busy() || !!wagering.table()?.pending || wagering.stake === 0"
+        [attr.aria-label]="t('베팅 금액 두 배')"
+      >
+        ×2</button
+      ><button class="add-chip" (click)="wagering.addChip()" [disabled]="busy() || !!wagering.table()?.pending || !wagering.table()">
+        {{ t('+ 칩 추가') }}
+      </button>
+    </div>
+  </div>
+  <div class="wager-outcomes" role="group" [attr.aria-label]="t('베팅 종류 선택')">
+    @for (choice of wagering.choices; track choice.value; let index = $index) {
+      <button
+        type="button"
+        class="wager-outcome"
+        [class.main-outcome]="index < 3"
+        [class]="'wager-outcome outcome-' + choice.value"
+        [attr.aria-label]="t('{bet} 베팅', { bet: label(choice.value) })"
+        [disabled]="!wagering.canReserve()"
+        (click)="wagering.placeWager(choice.value)"
+      >
+        @if (index < 3) {
+          <span class="outcome-suit" aria-hidden="true">{{ index === 0 ? '♠' : index === 1 ? '♣' : '♦' }}</span>
+        }
+        <span>{{ betTitle(choice.value) }}</span><small>{{ choice.profit }}</small>
+      </button>
+    }
+  </div>
+  <p class="bet-helper" aria-live="polite">
+    <i [class.working]="wagering.dealing()"></i
+    >{{
+      wagering.dealing()
+        ? t('라운드를 진행하고 있습니다. 잠시만 기다려주세요.')
+        : wagering.multipleWagers()
+          ? t('베팅을 모두 담은 뒤 카드 배부를 누르세요.')
+          : t('칩을 선택해 금액을 추가한 뒤 베팅 종류를 누르면 카드가 배부됩니다.')
+    }}
+  </p>
+</section>
