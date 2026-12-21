@@ -154,6 +154,7 @@ export const ENGLISH: Record<string, string> = {
     'Aces score 1; tens and face cards score 0. Only the units digit counts. Banker winnings deduct a 5% commission and are paid exactly to 0.01 chips.',
   '다음 무료 충전:': 'Next free refill:',
   라이선스: 'License',
+  '출처 및 외부 소프트웨어 고지': 'Attribution and third-party notices',
   플레이어: 'Player',
   뱅커: 'Banker',
   타이: 'Tie',

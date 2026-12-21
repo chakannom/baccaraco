@@ -63,3 +63,14 @@ JHipster's resource → service → repository layering and naming conventions
 informed the code organization. This statement attributes architectural guidance;
 it does not claim ownership of JHipster or imply an official affiliation.
 Any included JHipster material is subject to its own license.
+
+## Distribution locations
+
+The root `LICENSE` and this document are the canonical application license and
+notice files. Angular copies them during builds to `assets/legal/LICENSE` and
+`assets/legal/THIRD_PARTY_NOTICES.md`; Docker frontend builds use the same inputs.
+The backend build includes them as `META-INF/LICENSE` and
+`META-INF/THIRD_PARTY_NOTICES.md` in the application JAR.
+
+Distribute these files together with applicable dependency and tool notices.
+The README files and application links point to these canonical or bundled copies.

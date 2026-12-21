@@ -4,10 +4,16 @@
   "private": true,
   "license": "MIT",
   "scripts": {
+    "prebuild": "npm run legal:sync",
     "build": "ng build --configuration=production",
+    "legal:sync": "node scripts/sync-legal.mjs",
+    "preng": "npm run legal:sync",
     "ng": "ng",
+    "prestart": "npm run legal:sync",
     "start": "ng serve --host 127.0.0.1 --port 4200 --proxy-config proxy.conf.json",
+    "pretest": "npm run legal:sync",
     "test": "ng test",
+    "prewatch": "npm run legal:sync",
     "watch": "ng build --watch --configuration=development"
   },
   "dependencies": {

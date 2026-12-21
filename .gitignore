@@ -43,3 +43,5 @@ npm-debug.log.*
 yarn-error.log
 .DS_Store
 Thumbs.db
+# Generated from the canonical root license and notices by frontend npm scripts.
+/frontend/src/assets/legal/
